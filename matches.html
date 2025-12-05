@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EuroFoot - Matchs</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Matchs & Résultats</h1>
+        <div style="margin-bottom: 20px;">
+            <button class="btn" onclick="toggleLiveMode()" id="live-btn">Mode Live : OFF</button>
+        </div>
+
+        <div class="card" id="matches-container">
+            <div class="loader">Chargement des matchs...</div>
+        </div>
+    </div>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/main.js"></script>
+    <script>
+        let isLiveMode = false;
+
+        function toggleLiveMode() {
+            isLiveMode = !isLiveMode;
+            document.getElementById('live-btn').innerText = `Mode Live : ${isLiveMode ? 'ON' : 'OFF'}`;
+            document.getElementById('live-btn').style.background = isLiveMode ? '#ff3333' : 'var(--primary-color)';
+            loadMatches();
+        }
+
+        async function loadMatches() {
+            renderLoader('matches-container');
+            // Fetch Ligue 1 matches as default
+            const data = await api.getFixtures(CONFIG.LEAGUES.LIGUE_1);
+            const container = document.getElementById('matches-container');
+
+            if (!data || data.length === 0) {
+                container.innerHTML = '<p style="padding:1rem;">Aucun match trouvé.</p>';
+                return;
+            }
+
+            let html = ``;
+
+            // Limit to 10 matches
+            const matches = data.slice(0, 10);
+
+            matches.forEach(match => {
+                const fixture = match.fixture;
+                const home = match.teams.home;
+                const away = match.teams.away;
+                const goals = match.goals;
+
+                // Simulation Logic for Live Mode
+                let status = fixture.status.short; // FT, 1H, etc
+                let statusText = fixture.status.long;
+                let statusClass = 'badge-finished';
+                let scoreHome = goals.home ?? '-';
+                let scoreAway = goals.away ?? '-';
+
+                if (isLiveMode) {
+                    // Randomly make some matches "Live"
+                    if (Math.random() > 0.5) {
+                        status = 'LIVE';
+                        statusText = "En Cours (65')";
+                        statusClass = 'badge-live';
+                        // Randomize score for effect
+                        scoreHome = Math.floor(Math.random() * 3);
+                        scoreAway = Math.floor(Math.random() * 3);
+                    }
+                }
+
+                html += `
+                    <div class="match-item">
+                        <div style="flex:1; font-size: 0.9rem; color: #aaa;">
+                            ${new Date(fixture.date).toLocaleDateString()} <br>
+                            <span class="badge ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="match-teams" style="justify-content: flex-end; text-align: right;">
+                            ${home.name} <img src="${home.logo}" class="team-logo">
+                        </div>
+                        <div class="score">${scoreHome} - ${scoreAway}</div>
+                        <div class="match-teams" style="justify-content: flex-start; text-align: left;">
+                             <img src="${away.logo}" class="team-logo"> ${away.name}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        loadMatches();
+    </script>
+</body>
+</html>
