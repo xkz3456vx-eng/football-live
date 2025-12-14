@@ -42,6 +42,14 @@ class FootballAPI {
             return data.response;
         } catch (error) {
             console.error('API Request failed:', error);
+
+            // Détection si l'utilisateur ouvre via le protocole file://
+            if (window.location.protocol === 'file:') {
+                alert("ERREUR : L'API ne fonctionne pas en ouvrant le fichier directement (protocole file://). Veuillez lancer un serveur local (voir README.md).");
+            } else {
+                alert("Erreur de connexion à l'API. Vérifiez votre connexion internet ou la console (F12) pour plus de détails.");
+            }
+
             return [];
         }
     }
